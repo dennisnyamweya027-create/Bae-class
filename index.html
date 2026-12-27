@@ -34,20 +34,30 @@
       const time = document.getElementById('time').value;
       const lecturer = document.getElementById('lecturer').value;
 
-      const res = await fetch('/api/confirm-class', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ unitCode, venue, time, lecturer })
-      });
-      const data = await res.json();
-      document.getElementById('status').textContent = data.success ? 'Class posted!' : data.error;
-      if (data.success) {
-        document.getElementById('unitCode').value = '';
-        document.getElementById('venue').value = '';
-        document.getElementById('time').value = '';
-        document.getElementById('lecturer').value = '';
+      const statusEl = document.getElementById('status');
+      statusEl.textContent = 'Posting...';
+
+      try {
+        const res = await fetch('/api/classes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ unitCode, venue, time, lecturer })
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          statusEl.textContent = 'Class posted!';
+          document.getElementById('unitCode').value = '';
+          document.getElementById('venue').value = '';
+          document.getElementById('time').value = '';
+          document.getElementById('lecturer').value = '';
+          loadClasses();
+        } else {
+          statusEl.textContent = data.error || 'Could not post class.';
+        }
+      } catch (err) {
+        statusEl.textContent = 'Network error — try again.';
       }
-      loadClasses();
     }
 
     async function deleteClass(id) {
