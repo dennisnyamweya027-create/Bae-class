@@ -3,128 +3,454 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bae class by meta and prof</title>
+  <meta name="theme-color" content="#070b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Bae class by meta and prof • Student Portal</title>
   <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#1a73e8" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
   <style>
-    body { font-family: sans-serif; max-width: 480px; margin: 1rem auto; padding: 0 1rem; color: #111; }
-    h2 { margin-bottom: 0.25rem; }
-    .meta { font-size: 0.85rem; color: #555; margin-bottom: 1rem; }
-    .card { border-left: 4px solid #1a73e8; background: #f1f5fe; padding: 0.75rem; margin-bottom: 0.65rem; border-radius: 4px; }
-    .empty { color: #666; font-style: italic; }
-    #installBanner {
-      background: #1a73e8;
-      color: #fff;
-      padding: 0.85rem;
-      border-radius: 8px;
-      margin-bottom: 1rem;
-      text-align: center;
+    :root {
+      --bg-0: #070b14;
+      --bg-1: #0e1629;
+      --card: rgba(17, 25, 46, 0.72);
+      --card-border: rgba(148, 163, 184, 0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent-cyan: #00e5ff;
+      --accent-blue: #3b82f6;
+      --accent-purple: #a855f7;
+      --ok: #22c55e;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
-    #installBtn {
-      background: #fff;
-      color: #1a73e8;
-      border: none;
-      padding: 0.6rem 1.2rem;
-      border-radius: 6px;
-      font-weight: bold;
-      font-size: 0.95rem;
-      margin-top: 0.5rem;
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(900px 500px at 10% -10%, rgba(59, 130, 246, 0.28), transparent 60%),
+        radial-gradient(750px 480px at 95% 5%, rgba(168, 85, 247, 0.24), transparent 58%),
+        radial-gradient(600px 420px at 50% 110%, rgba(0, 229, 255, 0.14), transparent 60%),
+        linear-gradient(180deg, var(--bg-0), var(--bg-1));
+      padding: 24px 16px 56px;
+    }
+
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 22px;
+      border-radius: 22px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+    }
+
+    .brand-title {
+      font-size: clamp(1.3rem, 2.6vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #ffffff, #cbd5e1 55%, var(--accent-cyan));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #86efac;
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 10px var(--ok);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.9));
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.92rem;
       cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 8px 24px rgba(59, 130, 246, 0.22);
     }
-    #installHelp {
-      display: none;
-      font-size: 0.85rem;
-      margin-top: 0.5rem;
-      background: rgba(255, 255, 255, 0.15);
-      padding: 0.5rem;
-      border-radius: 6px;
+
+    .download-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent-cyan);
+      box-shadow: 0 10px 28px rgba(0, 229, 255, 0.24);
+    }
+
+    .meta-ring-icon {
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 7px rgba(59, 130, 246, 0.8));
+      animation: ringSpin 7s linear infinite;
+    }
+
+    @keyframes ringSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .ghost-btn {
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.16s ease;
+    }
+
+    .ghost-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .search {
+      flex: 1 1 240px;
+      padding: 12px 15px;
+      border-radius: 14px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .class-card {
+      position: relative;
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      transition: transform 0.16s ease, border-color 0.2s ease;
+    }
+
+    .class-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      border-radius: 18px 18px 0 0;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue), var(--accent-purple));
+    }
+
+    .class-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(0, 229, 255, 0.45);
+    }
+
+    .unit {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+    }
+
+    .details {
+      margin-top: 12px;
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .details strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .empty {
+      margin-top: 18px;
+      padding: 42px 24px;
+      text-align: center;
+      border-radius: 20px;
+      background: var(--card);
+      border: 1px dashed rgba(148, 163, 184, 0.32);
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      max-width: 340px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: #0f172a;
+      border: 1px solid rgba(0, 229, 255, 0.45);
+      color: #f8fafc;
+      font-size: 0.88rem;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
     }
   </style>
 </head>
 <body>
-  <div id="installBanner">
-    <div><strong>Get the Bae class by meta and prof App</strong></div>
-    <button id="installBtn">Download App</button>
-    <div id="installHelp"></div>
+  <div class="wrap">
+    <header class="topbar">
+      <div>
+        <h1 class="brand-title">Bae class by meta and prof</h1>
+        <div class="meta-row">
+          <span class="live-pill"><span class="live-dot"></span>Live</span>
+          <span id="updatedAt">Updated just now</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="downloadAppBtn" class="download-btn" type="button">
+          <svg class="meta-ring-icon" viewBox="0 0 28 24" width="22" height="20" aria-hidden="true">
+            <defs>
+              <linearGradient id="waMetaRingOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#00e5ff" />
+                <stop offset="55%" stop-color="#3b82f6" />
+                <stop offset="100%" stop-color="#a855f7" />
+              </linearGradient>
+              <linearGradient id="waMetaRingInner" x1="100%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#a855f7" />
+                <stop offset="60%" stop-color="#3b82f6" />
+                <stop offset="100%" stop-color="#00e5ff" />
+              </linearGradient>
+            </defs>
+            <circle cx="16.5" cy="12" r="6.2" fill="none" stroke="url(#waMetaRingInner)" stroke-width="2.6" opacity="0.85" />
+            <circle cx="11.2" cy="12" r="7.4" fill="none" stroke="url(#waMetaRingOuter)" stroke-width="3.2" />
+          </svg>
+          <span>Download App</span>
+        </button>
+        <button id="refreshBtn" class="ghost-btn" type="button">Refresh</button>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <input
+        id="searchInput"
+        class="search"
+        type="search"
+        placeholder="Search unit code (e.g. PSY 210), venue, or lecturer..."
+      />
+    </div>
+
+    <main id="classesContainer" class="grid" aria-live="polite"></main>
+    <div id="emptyState" class="empty" hidden>
+      No confirmed classes posted yet. Check back soon or hit Refresh.
+    </div>
   </div>
 
-  <h2>Bae class by meta and prof</h2>
-  <div class="meta" id="status">Checking...</div>
-  <div id="list"></div>
+  <div id="toast" class="toast" role="status"></div>
 
   <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    const ENDPOINTS = ["/api/classes", "/api/confirmed-classes", "/classes"];
+    let allClasses = [];
+    let deferredPrompt = null;
+
+    const classesContainer = document.getElementById("classesContainer");
+    const emptyState = document.getElementById("emptyState");
+    const updatedAt = document.getElementById("updatedAt");
+    const searchInput = document.getElementById("searchInput");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const downloadAppBtn = document.getElementById("downloadAppBtn");
+    const toast = document.getElementById("toast");
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove("show"), 3200);
     }
 
-    const installBanner = document.getElementById('installBanner');
-    const installBtn = document.getElementById('installBtn');
-    const installHelp = document.getElementById('installHelp');
-
-    // Hide banner if already installed or opened as standalone app
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-    if (isStandalone || localStorage.getItem('appInstalled') === 'true') {
-      installBanner.style.display = 'none';
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
-    // Hide permanently the moment the user finishes installing
-    window.addEventListener('appinstalled', () => {
-      localStorage.setItem('appInstalled', 'true');
-      installBanner.style.display = 'none';
-    });
+    function renderClasses() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = allClasses.filter((item) => {
+        const hay = `${item.unitCode || item.unit || ""} ${item.venue || ""} ${item.time || ""} ${item.lecturer || ""}`.toLowerCase();
+        return !q || hay.includes(q);
+      });
 
-    let deferredPrompt;
-    window.addEventListener('beforeinstallprompt', (e) => {
+      classesContainer.innerHTML = "";
+
+      if (!filtered.length) {
+        emptyState.hidden = false;
+        emptyState.textContent = q
+          ? `No confirmed classes match "${searchInput.value.trim()}".`
+          : "No confirmed classes posted yet. Check back soon or hit Refresh.";
+        return;
+      }
+
+      emptyState.hidden = true;
+
+      for (const c of filtered) {
+        const card = document.createElement("article");
+        card.className = "class-card";
+        card.innerHTML = `
+          <div class="unit">${escapeHtml(c.unitCode || c.unit || "Confirmed Class")}</div>
+          <span class="badge">Confirmed</span>
+          <div class="details">
+            <div><strong>Venue:</strong> ${escapeHtml(c.venue || "TBA")}</div>
+            <div><strong>Time:</strong> ${escapeHtml(c.time || "TBA")}</div>
+            ${c.lecturer ? `<div><strong>Lecturer:</strong> ${escapeHtml(c.lecturer)}</div>` : ""}
+          </div>
+        `;
+        classesContainer.appendChild(card);
+      }
+    }
+
+    async function loadClasses() {
+      for (const url of ENDPOINTS) {
+        try {
+          const res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) continue;
+          const data = await res.json();
+          const list = Array.isArray(data) ? data : (data.classes || data.data || []);
+          allClasses = list;
+          renderClasses();
+          updatedAt.textContent = `Updated ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+          return;
+        } catch (_) {}
+      }
+      renderClasses();
+      updatedAt.textContent = "Updated just now";
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredPrompt = e;
     });
 
-    installBtn.addEventListener('click', async () => {
+    downloadAppBtn.addEventListener("click", async () => {
       if (deferredPrompt) {
         deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
+        const choice = await deferredPrompt.userChoice;
         deferredPrompt = null;
-        if (outcome === 'accepted') {
-          localStorage.setItem('appInstalled', 'true');
-          installBanner.style.display = 'none';
+        if (choice.outcome === "accepted") {
+          showToast("Installing Bae class app...");
         }
-      } else {
-        const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-        installHelp.style.display = 'block';
-        installHelp.innerHTML = isIos
-          ? 'Tap the <strong>Share</strong> icon in Safari, then tap <strong>Add to Home Screen</strong>.'
-          : 'Tap your browser menu (<strong>⋮</strong>) and choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.';
-      }
-    });
-
-    function render(classes) {
-      const list = document.getElementById('list');
-      if (!classes || classes.length === 0) {
-        list.innerHTML = '<p class="empty">No confirmed classes posted yet.</p>';
         return;
       }
-      list.innerHTML = classes.map(c => `
-        <div class="card">
-          <strong>${c.unitCode}</strong> —${c.time}<br/>
-          Venue: ${c.venue}${c.lecturer ? `<br/>Lecturer: ${c.lecturer}` : ''}<br/>
-          <small>Posted at ${c.postedAt}</small>
-        </div>
-      `).join('');
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      showToast(
+        isIos
+          ? "Tap Share → Add to Home Screen in Safari to install."
+          : "Open browser menu (⋮) → Install app / Add to Home screen."
+      );
+    });
+
+    searchInput.addEventListener("input", renderClasses);
+    refreshBtn.addEventListener("click", () => {
+      loadClasses();
+      showToast("Refreshing confirmed classes...");
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      });
     }
 
-    const cached = localStorage.getItem('confirmedClasses');
-    if (cached) render(JSON.parse(cached));
-
-    fetch('/api/classes')
-      .then(r => r.json())
-      .then(data => {
-        localStorage.setItem('confirmedClasses', JSON.stringify(data));
-        render(data);
-        document.getElementById('status').textContent = 'Live • Updated just now';
-      })
-      .catch(() => {
-        document.getElementById('status').textContent = 'Offline • Showing last saved classes';
-      });
+    loadClasses();
+    setInterval(loadClasses, 20000);
   </script>
 </body>
 </html>
