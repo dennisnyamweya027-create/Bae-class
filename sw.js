@@ -1,4 +1,4 @@
-const CACHE_NAME = "bae-class-v1";
+const CACHE_NAME = "bae-class-v2";
 const ASSETS = [
   "/students.html",
   "/manifest.json",
