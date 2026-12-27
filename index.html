@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin – Confirm Class</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 480px; margin: 1.5rem auto; padding: 0 1rem; background: #f4f6f8; color: #222; }
+    .card { background: #fff; padding: 1.25rem; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    input, button { width: 100%; padding: 0.75rem; margin: 0.35rem 0; border-radius: 6px; border: 1px solid #ccc; box-sizing: border-box; font-size: 1rem; }
+    button { background: #1a73e8; color: #fff; border: none; font-weight: bold; cursor: pointer; }
+    button.del { background: #d93025; width: auto; padding: 0.3rem 0.6rem; font-size: 0.8rem; margin-left: 0.5rem; }
+    .item { display: flex; justify-content: space-between; align-items: center; background: #e8f0fe; padding: 0.65rem; border-radius: 6px; margin-top: 0.6rem; font-size: 0.9rem; }
+    a { color: #1a73e8; text-decoration: none; font-size: 0.9rem; display: inline-block; margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Confirm a Class</h2>
+    <input id="unitCode" placeholder="Unit Code (e.g. PSY 210)" />
+    <input id="venue" placeholder="Venue (e.g. LT 2)" />
+    <input id="time" placeholder="Time (e.g. 2:00 PM)" />
+    <input id="lecturer" placeholder="Lecturer (optional)" />
+    <button onclick="postClass()">Post Confirmed Class</button>
+    <p id="status"></p>
+    <a href="/students.html" target="_blank">Preview Student View &rarr;</a>
+    <div id="list"></div>
+  </div>
+
+  <script>
+    async function postClass() {
+      const unitCode = document.getElementById('unitCode').value;
+      const venue = document.getElementById('venue').value;
+      const time = document.getElementById('time').value;
+      const lecturer = document.getElementById('lecturer').value;
+
+      const res = await fetch('/api/confirm-class', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ unitCode, venue, time, lecturer })
+      });
+      const data = await res.json();
+      document.getElementById('status').textContent = data.success ? 'Class posted!' : data.error;
+      if (data.success) {
+        document.getElementById('unitCode').value = '';
+        document.getElementById('venue').value = '';
+        document.getElementById('time').value = '';
+        document.getElementById('lecturer').value = '';
+      }
+      loadClasses();
+    }
+
+    async function deleteClass(id) {
+      await fetch(`/api/classes/${id}`, { method: 'DELETE' });
+      loadClasses();
+    }
+
+    async function loadClasses() {
+      const res = await fetch('/api/classes');
+      const classes = await res.json();
+      document.getElementById('list').innerHTML = classes.map(c => `
+        <div class="item">
+          <span><strong>${c.unitCode}</strong> — ${c.time}, ${c.venue}</span>
+          <button class="del" onclick="deleteClass(${c.id})">Remove</button>
+        </div>
+      `).join('');
+    }
+    loadClasses();
+  </script>
+</body>
+</html>

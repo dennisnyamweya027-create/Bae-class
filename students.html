@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bae class by meta and prof</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#1a73e8" />
+  <style>
+    body { font-family: sans-serif; max-width: 480px; margin: 1rem auto; padding: 0 1rem; color: #111; }
+    h2 { margin-bottom: 0.25rem; }
+    .meta { font-size: 0.85rem; color: #555; margin-bottom: 1rem; }
+    .card { border-left: 4px solid #1a73e8; background: #f1f5fe; padding: 0.75rem; margin-bottom: 0.65rem; border-radius: 4px; }
+    .empty { color: #666; font-style: italic; }
+    #installBanner {
+      background: #1a73e8;
+      color: #fff;
+      padding: 0.85rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+    #installBtn {
+      background: #fff;
+      color: #1a73e8;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      margin-top: 0.5rem;
+      cursor: pointer;
+    }
+    #installHelp {
+      display: none;
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 0.5rem;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div id="installBanner">
+    <div><strong>Get the Bae class by meta and prof App</strong></div>
+    <button id="installBtn">Download App</button>
+    <div id="installHelp"></div>
+  </div>
+
+  <h2>Bae class by meta and prof</h2>
+  <div class="meta" id="status">Checking...</div>
+  <div id="list"></div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+
+    const installBanner = document.getElementById('installBanner');
+    const installBtn = document.getElementById('installBtn');
+    const installHelp = document.getElementById('installHelp');
+
+    // Hide banner if already installed or opened as standalone app
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    if (isStandalone || localStorage.getItem('appInstalled') === 'true') {
+      installBanner.style.display = 'none';
+    }
+
+    // Hide permanently the moment the user finishes installing
+    window.addEventListener('appinstalled', () => {
+      localStorage.setItem('appInstalled', 'true');
+      installBanner.style.display = 'none';
+    });
+
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        if (outcome === 'accepted') {
+          localStorage.setItem('appInstalled', 'true');
+          installBanner.style.display = 'none';
+        }
+      } else {
+        const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        installHelp.style.display = 'block';
+        installHelp.innerHTML = isIos
+          ? 'Tap the <strong>Share</strong> icon in Safari, then tap <strong>Add to Home Screen</strong>.'
+          : 'Tap your browser menu (<strong>⋮</strong>) and choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.';
+      }
+    });
+
+    function render(classes) {
+      const list = document.getElementById('list');
+      if (!classes || classes.length === 0) {
+        list.innerHTML = '<p class="empty">No confirmed classes posted yet.</p>';
+        return;
+      }
+      list.innerHTML = classes.map(c => `
+        <div class="card">
+          <strong>${c.unitCode}</strong> —${c.time}<br/>
+          Venue: ${c.venue}${c.lecturer ? `<br/>Lecturer: ${c.lecturer}` : ''}<br/>
+          <small>Posted at ${c.postedAt}</small>
+        </div>
+      `).join('');
+    }
+
+    const cached = localStorage.getItem('confirmedClasses');
+    if (cached) render(JSON.parse(cached));
+
+    fetch('/api/classes')
+      .then(r => r.json())
+      .then(data => {
+        localStorage.setItem('confirmedClasses', JSON.stringify(data));
+        render(data);
+        document.getElementById('status').textContent = 'Live • Updated just now';
+      })
+      .catch(() => {
+        document.getElementById('status').textContent = 'Offline • Showing last saved classes';
+      });
+  </script>
+</body>
+</html>
